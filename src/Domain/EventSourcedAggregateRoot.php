@@ -24,16 +24,23 @@ abstract class EventSourcedAggregateRoot extends AggregateRoot
     }
 
     /**
+     * @param iterable<DomainEvent> $events
+     */
+    public function replay(iterable $events): void
+    {
+        foreach ($events as $event) {
+            $this->playhead++;
+            $this->apply($event);
+        }
+    }
+
+    /**
      * @param iterable<DomainEvent> $history
      */
     public static function reconstituteFromHistory(iterable $history): static
     {
         $instance = (new ReflectionClass(static::class))->newInstanceWithoutConstructor();
-
-        foreach ($history as $event) {
-            $instance->playhead++;
-            $instance->apply($event);
-        }
+        $instance->replay($history);
 
         return $instance;
     }
