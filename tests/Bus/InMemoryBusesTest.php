@@ -31,7 +31,8 @@ final class InMemoryBusesTest extends TestCase
         $duration = $bus->dispatchTimed($command);
 
         $this->assertTrue($handled);
-        $this->assertGreaterThanOrEqual(0, $duration->inNanoseconds());
+        $this->assertFalse($duration->negative);
+        $this->assertGreaterThanOrEqual(0, $duration->nanoseconds);
     }
 
     public function testCommandBusThrowsWhenHandlerMissing(): void
