@@ -4,7 +4,9 @@ RUN apk add --no-cache \
     git \
     unzip \
     linux-headers \
-    $PHPIZE_DEPS
+    oniguruma-dev \
+    $PHPIZE_DEPS \
+    && docker-php-ext-install mbstring
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
