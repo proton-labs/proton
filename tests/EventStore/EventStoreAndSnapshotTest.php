@@ -63,7 +63,7 @@ final class EventStoreAndSnapshotTest extends TestCase
         /** @var TestLedger $restored */
         $restored = $loadedSnapshot->aggregate;
         $deltaEvents = $eventStore->load('ledger-1', fromPlayhead: $loadedSnapshot->playhead + 1);
-        $restored->applyDelta($deltaEvents);
+        $restored->replay($deltaEvents);
 
         $this->assertSame(175, $restored->balance());
         $this->assertSame(2, $restored->playhead());

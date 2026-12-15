@@ -11,11 +11,27 @@ final class InMemorySnapshotStore implements SnapshotStore
 
     public function save(Snapshot $snapshot): void
     {
-        $this->snapshots[$snapshot->aggregateId] = $snapshot;
+        $this->snapshots[$snapshot->aggregateId] = new Snapshot(
+            $snapshot->aggregateId,
+            $snapshot->playhead,
+            clone $snapshot->aggregate,
+            $snapshot->createdAt,
+        );
     }
 
     public function load(string $aggregateId): ?Snapshot
     {
-        return $this->snapshots[$aggregateId] ?? null;
+        $snapshot = $this->snapshots[$aggregateId] ?? null;
+
+        if ($snapshot === null) {
+            return null;
+        }
+
+        return new Snapshot(
+            $snapshot->aggregateId,
+            $snapshot->playhead,
+            clone $snapshot->aggregate,
+            $snapshot->createdAt,
+        );
     }
 }
