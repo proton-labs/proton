@@ -1,0 +1,23 @@
+{
+    "name": "proton-labs/proton",
+    "description": "Common library for CQRS projects in PHP 8.6+",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Proton\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Proton\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable"
+}
