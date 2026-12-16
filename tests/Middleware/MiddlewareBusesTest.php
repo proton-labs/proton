@@ -82,7 +82,7 @@ final class MiddlewareBusesTest extends TestCase
         $query = new readonly class(10) implements Query {
             public function __construct(public int $value) {}
         };
-        $innerQueryBus->register($query::class, static fn (Query $q): int => $q->value + 5);
+        $innerQueryBus->register($query::class, static function (Query $q): int { assert(property_exists($q, 'value') && is_int($q->value)); return $q->value + 5; });
 
         $queryBus = new MiddlewareQueryBus($innerQueryBus, $logging, $timing);
         $result = $queryBus->ask($query);
