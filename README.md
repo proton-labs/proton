@@ -234,11 +234,12 @@ docker compose build
 # Install dependencies
 docker compose run --rm php composer install
 
-# Run PHPStan (level max)
-docker compose run --rm php vendor/bin/phpstan analyse
+# Run all quality checks (PHPStan + PHPUnit)
+docker compose run --rm php composer check
 
-# Run PHPUnit test suite
-docker compose run --rm php vendor/bin/phpunit
+# Or run individually
+docker compose run --rm php composer analyse
+docker compose run --rm php composer test
 ```
 
 ## License
