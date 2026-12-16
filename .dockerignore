@@ -4,3 +4,4 @@
 vendor
 .phpstan.cache
 .release
+.deptrac.cache

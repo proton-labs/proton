@@ -10,7 +10,8 @@
         "phpunit/phpunit": "^12.0",
         "phpstan/phpstan": "^2.0",
         "phpstan/phpstan-strict-rules": "^2.0",
-        "phpstan/phpstan-phpunit": "^2.0"
+        "phpstan/phpstan-phpunit": "^2.0",
+        "deptrac/deptrac": "^4.7"
     },
     "autoload": {
         "psr-4": {
@@ -28,8 +29,10 @@
         "analyse": "phpstan analyse --no-progress",
         "check": [
             "@analyse",
+            "@architecture",
             "@test"
         ],
-        "release": "@php bin/release.php"
+        "release": "@php bin/release.php",
+        "architecture": "deptrac analyse --no-progress"
     }
 }
