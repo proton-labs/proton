@@ -2,3 +2,4 @@
 .github
 .phpunit.result.cache
 vendor
+.phpstan.cache
