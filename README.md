@@ -1,18 +1,18 @@
 # Proton
 
-[![PDS Skeleton](https://shields.io)](https://github.com/php-pds/skeleton)
+[![PDS Skeleton](https://shields.io)](https://github.com)
 [![PHP Version](https://shields.io)](https://php.net)
 [![License](https://shields.io)](LICENSE)
 
 Common library for **CQRS** projects built for **PHP 8.6+**.
 
-> Looking for Event Store & Snapshot persistence? Check out **[proton-labs/neutron](https://github.com/proton-labs/neutron)**, which builds directly on top of Proton's domain contracts.
+> Looking for Event Sourcing, Event Store & Snapshots? Check out **[proton-labs/neutron](https://github.com)**, which extends Proton's `AggregateRoot`.
 
 ## Features
 
 - **Zero runtime dependencies** — pure PHP 8.6+ primitives (`\SortDirection`, `clamp()`, `Time\Duration`, Partial Function Application `(?)`, and `readonly` property defaults)
 - **CQRS Contracts & Buses** — `InMemoryCommandBus`, `InMemoryQueryBus`, and `InMemoryEventBus`
-- **Domain Building Blocks** — `AggregateRoot` and `EventSourcedAggregateRoot`
+- **Domain Building Blocks** — lightweight `AggregateRoot` for recording and pulling domain events
 - **Attribute-driven discovery** — `#[AsCommandHandler]`, `#[AsQueryHandler]`, and `#[AsEventListener]` with automatic parameter type inference
 - **Pipeline Middleware** — composable `MiddlewareCommandBus` and `MiddlewareQueryBus` with built-in `TimingMiddleware` (`Time\Duration`) and `LoggingMiddleware`
 - **Architecture & Quality** — verified with PHPStan (`level: max`), Deptrac, and PHPUnit 12
@@ -50,9 +50,7 @@ final readonly class ListAccounts implements Query
 {
     public Pagination \$pagination;
 
-    public function __construct(int page = 1, int perPage = 20)
-    {
-        this->pagination = new Pagination(page, perPage, 'created_at', SortDirection::Descending);
+    public function __construct(int \$page = 1, int \(perPage = 20) {\)this->pagination = new Pagination(\(page,\)perPage, 'created_at', SortDirection::Descending);
     }
 }
 
@@ -74,16 +72,18 @@ final readonly class AccountOpened extends DomainEvent
 
 declare(strict_types=1);
 
-use Proton\Domain\EventSourcedAggregateRoot;
+use Proton\Domain\AggregateRoot;
 
-final class BankAccount extends EventSourcedAggregateRoot
+final class BankAccount extends AggregateRoot
 {
-    private string \$id;
-    private int \$balance = 0;
+    private function __construct(
+        private readonly string \$id,
+        private int \$balance,
+    ) {}
 
-    public static function open(string id, int initialBalance): self
+    public static function open(string \(id, int\)initialBalance): self
     {
-        \(account = new self();\)account->recordThat(new AccountOpened(id, initialBalance));
+        \(account = new self(\)id, \(initialBalance);\)account->record(new AccountOpened(\(id,\)initialBalance));
 
         return \$account;
     }
@@ -93,10 +93,9 @@ final class BankAccount extends EventSourcedAggregateRoot
         return \$this->id;
     }
 
-    protected function applyAccountOpened(AccountOpened \$event): void
+    public function balance(): int
     {
-        this->id = event->aggregateId;
-        this->balance = event->initialBalance;
+        return \$this->balance;
     }
 }
 ```
@@ -121,8 +120,8 @@ final readonly class OpenAccountHandler
 
     public function __invoke(OpenAccount \$command): void
     {
-        \$account = BankAccount::open(command->accountId, command->initialBalance);
-        this->eventBus->publish(...account->pullEvents());
+        \$account = BankAccount::open(\(command->accountId,\)command->initialBalance);
+        \(this->eventBus->publish(...\)account->pullEvents());
     }
 }
 
@@ -137,8 +136,8 @@ final class AccountProjector
 
 \(commandBus = new InMemoryCommandBus();\)eventBus = new InMemoryEventBus();
 
-\$registrar = new AttributeBusRegistrar(commandBus: commandBus, eventBus: eventBus);
-registrar->register(new OpenAccountHandler(eventBus), new AccountProjector());
+\$registrar = new AttributeBusRegistrar(commandBus: \(commandBus, eventBus:\)eventBus);
+\(registrar->register(new OpenAccountHandler(\)eventBus), new AccountProjector());
 
 \$commandBus->dispatch(new OpenAccount('acc-101', 1000));
 ```
@@ -162,12 +161,12 @@ use Time\Duration;
 );
 
 \$timing = new TimingMiddleware(
-    static function (Command|Query message, Duration duration): void {
+    static function (Command|Query \(message, Duration\)duration): void {
         // Record execution metrics using PHP 8.6 Time\Duration
     },
 );
 
-\$bus = new MiddlewareCommandBus(commandBus, logging, \(timing);\)bus->dispatch(new OpenAccount('acc-102', 250));
+\$bus = new MiddlewareCommandBus(\(commandBus,\)logging, \(timing);\)bus->dispatch(new OpenAccount('acc-102', 250));
 ```
 
 ## Development (Docker)
