@@ -24,7 +24,9 @@ final readonly class MiddlewareCommandBus implements CommandBus
         $pipeline = array_reduce(
             array_reverse($this->middlewares),
             static fn (callable $next, CommandMiddleware $middleware): callable =>
-                static fn (Command $cmd): mixed => $middleware->handle($cmd, $next),
+                static function (Command $cmd) use ($middleware, $next): void {
+                    $middleware->handle($cmd, $next);
+                },
             $this->innerBus->dispatch(...),
         );
 

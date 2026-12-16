@@ -47,11 +47,12 @@ abstract class EventSourcedAggregateRoot extends AggregateRoot
 
     protected function apply(DomainEvent $event): void
     {
-        $shortName = (new ReflectionClass($event))->getShortName();
-        $method = 'apply' . $shortName;
+        $reflection = new ReflectionClass($this);
+        $methodName = 'apply' . (new ReflectionClass($event))->getShortName();
 
-        if (method_exists($this, $method)) {
-            $this->$method($event);
+        if ($reflection->hasMethod($methodName)) {
+            $method = $reflection->getMethod($methodName);
+            $method->invoke($this, $event);
         }
     }
 }

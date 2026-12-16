@@ -44,26 +44,26 @@ final readonly class AttributeBusRegistrar
     {
         foreach ($reflection->getAttributes(AsCommandHandler::class) as $attr) {
             $instance = $attr->newInstance();
-            $method = $this->resolveMethodName($handler, $instance->method, CommandHandler::class, 'handle');
-            $messageClass = $instance->command ?? $this->inferParameterType($reflection->getMethod($method), Command::class);
+            $method = $this->resolveMethod($handler, $reflection, $instance->method, CommandHandler::class, 'handle');
+            $messageClass = $instance->command ?? $this->inferParameterType($method, Command::class);
 
-            $this->commandBus?->register($messageClass, $handler->$method(...));
+            $this->commandBus?->register($messageClass, $method->getClosure($handler));
         }
 
         foreach ($reflection->getAttributes(AsQueryHandler::class) as $attr) {
             $instance = $attr->newInstance();
-            $method = $this->resolveMethodName($handler, $instance->method, QueryHandler::class, 'ask');
-            $messageClass = $instance->query ?? $this->inferParameterType($reflection->getMethod($method), Query::class);
+            $method = $this->resolveMethod($handler, $reflection, $instance->method, QueryHandler::class, 'ask');
+            $messageClass = $instance->query ?? $this->inferParameterType($method, Query::class);
 
-            $this->queryBus?->register($messageClass, $handler->$method(...));
+            $this->queryBus?->register($messageClass, $method->getClosure($handler));
         }
 
         foreach ($reflection->getAttributes(AsEventListener::class) as $attr) {
             $instance = $attr->newInstance();
-            $method = $this->resolveMethodName($handler, $instance->method, EventListener::class, 'handle');
-            $messageClass = $instance->event ?? $this->inferParameterType($reflection->getMethod($method), DomainEvent::class);
+            $method = $this->resolveMethod($handler, $reflection, $instance->method, EventListener::class, 'handle');
+            $messageClass = $instance->event ?? $this->inferParameterType($method, DomainEvent::class);
 
-            $this->eventBus?->subscribe($messageClass, $handler->$method(...));
+            $this->eventBus?->subscribe($messageClass, $method->getClosure($handler));
         }
     }
 
@@ -73,36 +73,42 @@ final readonly class AttributeBusRegistrar
     private function registerMethodAttributes(object $handler, ReflectionClass $reflection): void
     {
         foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-            $methodName = $method->getName();
-
             foreach ($method->getAttributes(AsCommandHandler::class, ReflectionAttribute::IS_INSTANCEOF) as $attr) {
                 $messageClass = $attr->newInstance()->command ?? $this->inferParameterType($method, Command::class);
-                $this->commandBus?->register($messageClass, $handler->$methodName(...));
+                $this->commandBus?->register($messageClass, $method->getClosure($handler));
             }
 
             foreach ($method->getAttributes(AsQueryHandler::class, ReflectionAttribute::IS_INSTANCEOF) as $attr) {
                 $messageClass = $attr->newInstance()->query ?? $this->inferParameterType($method, Query::class);
-                $this->queryBus?->register($messageClass, $handler->$methodName(...));
+                $this->queryBus?->register($messageClass, $method->getClosure($handler));
             }
 
             foreach ($method->getAttributes(AsEventListener::class, ReflectionAttribute::IS_INSTANCEOF) as $attr) {
                 $messageClass = $attr->newInstance()->event ?? $this->inferParameterType($method, DomainEvent::class);
-                $this->eventBus?->subscribe($messageClass, $handler->$methodName(...));
+                $this->eventBus?->subscribe($messageClass, $method->getClosure($handler));
             }
         }
     }
 
-    private function resolveMethodName(object $handler, string $configuredMethod, string $contractInterface, string $contractMethod): string
-    {
-        if ($configuredMethod === '__invoke' && $handler instanceof $contractInterface && !method_exists($handler, '__invoke')) {
-            return $contractMethod;
+    /**
+     * @param ReflectionClass<object> $reflection
+     */
+    private function resolveMethod(
+        object $handler,
+        ReflectionClass $reflection,
+        string $configuredMethod,
+        string $contractInterface,
+        string $contractMethod,
+    ): ReflectionMethod {
+        $methodName = ($configuredMethod === '__invoke' && $handler instanceof $contractInterface && !$reflection->hasMethod('__invoke'))
+            ? $contractMethod
+            : $configuredMethod;
+
+        if (!$reflection->hasMethod($methodName)) {
+            throw new InvalidArgumentException(sprintf('Method %s::%s() does not exist.', $handler::class, $methodName));
         }
 
-        if (!method_exists($handler, $configuredMethod)) {
-            throw new InvalidArgumentException(sprintf('Method %s::%s() does not exist.', $handler::class, $configuredMethod));
-        }
-
-        return $configuredMethod;
+        return $reflection->getMethod($methodName);
     }
 
     /**
