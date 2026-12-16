@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## - 2026-12-16
 
-Complete rewrite targeting **PHP 8.6+** as a clean, zero-dependency **CQRS** core library (Event Sourcing components moved to `proton-labs/neutron`).
+Complete rewrite targeting **PHP 8.6+** as a clean, zero-dependency **CQRS** core library.
 
 ### Features
 
@@ -21,3 +21,4 @@ Complete rewrite targeting **PHP 8.6+** as a clean, zero-dependency **CQRS** cor
 - Add PHP 8.6 Docker & Docker Compose development environment
 - Add PHPStan (`level: max` + `strict-rules`), Deptrac architecture verification, and PHPUnit 12 test suite
 - Add automated GitHub Actions CI and tag-based Release workflows
+- Add C4 architecture model diagrams and Architecture Decision Records (ADRs)

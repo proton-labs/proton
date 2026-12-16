@@ -174,6 +174,12 @@ $bus = new MiddlewareCommandBus($commandBus, $logging, $timing);
 $bus->dispatch(new OpenAccount('acc-102', 250));
 ```
 
+## Architecture & Documentation
+
+- **[C4 Architecture Model](docs/architecture/c4-model.md)** — System Context, Ecosystem Containers, and Component diagrams
+- **[Architecture Decision Records (ADRs)](docs/adr/README.md)** — key design decisions behind v2.0.0
+- **[Layer Boundaries](deptrac.yaml)** — Deptrac dependency rules enforced in CI
+
 ## Development (Docker)
 
 ```bash
