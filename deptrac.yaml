@@ -28,21 +28,6 @@ deptrac:
         - type: classLike
           value: ^Proton\\Attribute\\.*
 
-    - name: EventStore
-      collectors:
-        - type: classLike
-          value: ^Proton\\EventStore\\.*
-
-    - name: Snapshot
-      collectors:
-        - type: classLike
-          value: ^Proton\\Snapshot\\.*
-
-    - name: Repository
-      collectors:
-        - type: classLike
-          value: ^Proton\\Repository\\.*
-
     - name: Bus
       collectors:
         - type: classLike
@@ -63,15 +48,6 @@ deptrac:
       - Command
       - Query
       - Event
-    EventStore:
-      - Event
-    Snapshot:
-      - Domain
-    Repository:
-      - Domain
-      - Event
-      - EventStore
-      - Snapshot
     Bus:
       - Command
       - Query
