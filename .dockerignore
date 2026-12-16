@@ -1,0 +1,7 @@
+.git
+.github
+.phpunit.result.cache
+vendor
+.phpstan.cache
+.release
+.deptrac.cache

@@ -1,0 +1,58 @@
+deptrac:
+  paths:
+    - ./src
+
+  layers:
+    - name: Command
+      collectors:
+        - type: classLike
+          value: ^Proton\\Command\\.*
+
+    - name: Query
+      collectors:
+        - type: classLike
+          value: ^Proton\\Query\\.*
+
+    - name: Event
+      collectors:
+        - type: classLike
+          value: ^Proton\\Event\\.*
+
+    - name: Domain
+      collectors:
+        - type: classLike
+          value: ^Proton\\Domain\\.*
+
+    - name: Attribute
+      collectors:
+        - type: classLike
+          value: ^Proton\\Attribute\\.*
+
+    - name: Bus
+      collectors:
+        - type: classLike
+          value: ^Proton\\Bus\\.*
+
+    - name: Middleware
+      collectors:
+        - type: classLike
+          value: ^Proton\\Middleware\\.*
+
+  ruleset:
+    Command: []
+    Query: []
+    Event: []
+    Domain:
+      - Event
+    Attribute:
+      - Command
+      - Query
+      - Event
+    Bus:
+      - Command
+      - Query
+      - Event
+      - Attribute
+    Middleware:
+      - Command
+      - Query

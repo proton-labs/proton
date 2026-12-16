@@ -1,28 +1,38 @@
 {
-  "name": "proton-labs/proton",
-  "description": "Common library for CQRS projects",
-  "minimum-stability": "stable",
-  "license": "MIT",
-  "authors": [
-    {
-      "name": "Andrzej Kostrzewa",
-      "email": "protonlabs@int.pl"
+    "name": "proton-labs/proton",
+    "description": "Common library for CQRS projects in PHP 8.6+",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-strict-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
+        "deptrac/deptrac": "^4.7"
+    },
+    "autoload": {
+        "psr-4": {
+            "Proton\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Proton\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress",
+        "check": [
+            "@analyse",
+            "@architecture",
+            "@test"
+        ],
+        "release": "@php bin/release.php",
+        "architecture": "deptrac analyse --no-progress"
     }
-  ],
-  "require": {
-    "php": "~7.1",
-    "doctrine/orm": "~2.5",
-    "league/tactician": "~1.0",
-    "ramsey/uuid": "~3.6",
-    "roave/security-advisories": "dev-master",
-    "ocramius/generated-hydrator": "^2.0"
-  },
-  "require-dev": {
-    "phpunit/phpunit": "~6.0"
-  },
-  "autoload": {
-    "psr-4": {
-      "Proton\\": "src/"
-    }
-  }
 }
