@@ -3,10 +3,39 @@
 
 declare(strict_types=1);
 
+/**
+ * @param list<string> $args
+ */
+function runGit(array $args): void
+{
+    $process = proc_open(['git', ...$args], [STDIN, STDOUT, STDERR], $pipes);
+
+    if (!is_resource($process)) {
+        fwrite(STDERR, "Failed to start git process.\n");
+        exit(1);
+    }
+
+    $exitCode = proc_close($process);
+
+    if ($exitCode !== 0) {
+        fwrite(STDERR, sprintf("Command failed (exit code %d): git %s\n", $exitCode, implode(' ', $args)));
+        exit($exitCode);
+    }
+}
+
 $version = $argv[1] ?? null;
 
 if ($version === null || !preg_match('/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/', $version)) {
     fwrite(STDERR, "Usage: composer release -- <version> (e.g. 2.1.0)\n");
+    exit(1);
+}
+
+$statusOutput = [];
+$statusCode = 0;
+exec('git status --porcelain', $statusOutput, $statusCode);
+
+if ($statusCode !== 0 || $statusOutput !== []) {
+    fwrite(STDERR, "Working tree and staging area must be clean before creating a release.\n");
     exit(1);
 }
 
@@ -76,8 +105,8 @@ $updated = $pos !== false
 
 file_put_contents($changelogFile, $updated);
 
-passthru('git add CHANGELOG.md');
-passthru(sprintf('git commit -m %s', escapeshellarg("chore(release): {$tag}")));
-passthru(sprintf('git tag -a %s -m %s', escapeshellarg($tag), escapeshellarg("Release {$tag}")));
+runGit(['add', 'CHANGELOG.md']);
+runGit(['commit', '--only', 'CHANGELOG.md', '-m', "chore(release): {$tag}"]);
+runGit(['tag', '-a', $tag, '-m', "Release {$tag}"]);
 
 fwrite(STDOUT, sprintf("\n✅ Release %s created! Push with: git push --follow-tags\n", $tag));
