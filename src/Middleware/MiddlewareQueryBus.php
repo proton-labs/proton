@@ -24,7 +24,7 @@ final readonly class MiddlewareQueryBus implements QueryBus
         $pipeline = array_reduce(
             array_reverse($this->middlewares),
             static fn (callable $next, QueryMiddleware $middleware): callable =>
-                static fn (Query $q): mixed => $middleware->handle($q, $next),
+                static fn (Query $q): mixed => $middleware->ask($q, $next),
             $this->innerBus->ask(...),
         );
 

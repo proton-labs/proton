@@ -11,5 +11,5 @@ interface QueryMiddleware
     /**
      * @param callable(Query): mixed $next
      */
-    public function handle(Query $query, callable $next): mixed;
+    public function ask(Query $query, callable $next): mixed;
 }

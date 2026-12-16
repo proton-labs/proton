@@ -17,7 +17,22 @@ final readonly class LoggingMiddleware implements CommandMiddleware, QueryMiddle
         private mixed $logger,
     ) {}
 
-    public function handle(Command|Query $message, callable $next): mixed
+    public function handle(Command $command, callable $next): void
+    {
+        $this->logExecution($command, $next);
+    }
+
+    public function ask(Query $query, callable $next): mixed
+    {
+        return $this->logExecution($query, $next);
+    }
+
+    /**
+     * @template TMessage of Command|Query
+     * @param TMessage $message
+     * @param callable(TMessage): mixed $next
+     */
+    private function logExecution(Command|Query $message, callable $next): mixed
     {
         $type = $message instanceof Command ? 'command' : 'query';
         $class = $message::class;

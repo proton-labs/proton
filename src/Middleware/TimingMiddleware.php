@@ -17,7 +17,22 @@ final readonly class TimingMiddleware implements CommandMiddleware, QueryMiddlew
         private mixed $onMeasured,
     ) {}
 
-    public function handle(Command|Query $message, callable $next): mixed
+    public function handle(Command $command, callable $next): void
+    {
+        $this->measure($command, $next);
+    }
+
+    public function ask(Query $query, callable $next): mixed
+    {
+        return $this->measure($query, $next);
+    }
+
+    /**
+     * @template TMessage of Command|Query
+     * @param TMessage $message
+     * @param callable(TMessage): mixed $next
+     */
+    private function measure(Command|Query $message, callable $next): mixed
     {
         $start = hrtime(true);
 
