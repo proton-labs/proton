@@ -1,8 +1,8 @@
 # Proton
 
-[![PDS Skeleton](https://shields.io)](https://github.com)
-[![PHP Version](https://shields.io)](https://php.net)
-[![License](https://shields.io)](LICENSE)
+[![PDS Skeleton](https://img.shields.io/badge/pds-skeleton-blue.svg?style=flat)](https://github.com/php-pds/skeleton)
+[![PHP Version](https://img.shields.io/badge/%5E8.6-blue?logo=php&label=php&color=%23777BB4)](https://php.net)
+[![GitHub License](https://img.shields.io/github/license/proton-labs/proton)](LICENSE)
 
 Common library for **CQRS** projects built for **PHP 8.6+**.
 
@@ -41,26 +41,28 @@ use SortDirection;
 final readonly class OpenAccount implements Command
 {
     public function __construct(
-        public string \$accountId,
-        public int \$initialBalance,
+        public string $accountId,
+        public int $initialBalance,
     ) {}
 }
 
 final readonly class ListAccounts implements Query
 {
-    public Pagination \$pagination;
+    public Pagination $pagination;
 
-    public function __construct(int \$page = 1, int \(perPage = 20) {\)this->pagination = new Pagination(\(page,\)perPage, 'created_at', SortDirection::Descending);
+    public function __construct(int $page = 1, int $perPage = 20)
+    {
+        $this->pagination = new Pagination($page, $perPage, 'created_at', SortDirection::Descending);
     }
 }
 
 final readonly class AccountOpened extends DomainEvent
 {
     public function __construct(
-        string \$accountId,
-        public int \$initialBalance,
+        string $accountId,
+        public int $initialBalance,
     ) {
-        parent::__construct(\$accountId);
+        parent::__construct($accountId);
     }
 }
 ```
@@ -77,25 +79,26 @@ use Proton\Domain\AggregateRoot;
 final class BankAccount extends AggregateRoot
 {
     private function __construct(
-        private readonly string \$id,
-        private int \$balance,
+        private readonly string $id,
+        private int $balance,
     ) {}
 
-    public static function open(string \(id, int\)initialBalance): self
+    public static function open(string $id, int $initialBalance): self
     {
-        \(account = new self(\)id, \(initialBalance);\)account->record(new AccountOpened(\(id,\)initialBalance));
+        $account = new self($id, $initialBalance);
+        $account->record(new AccountOpened($id, $initialBalance));
 
-        return \$account;
+        return $account;
     }
 
     public function aggregateId(): string
     {
-        return \$this->id;
+        return $this->id;
     }
 
     public function balance(): int
     {
-        return \$this->balance;
+        return $this->balance;
     }
 }
 ```
@@ -116,30 +119,31 @@ use Proton\Bus\InMemoryEventBus;
 #[AsCommandHandler]
 final readonly class OpenAccountHandler
 {
-    public function __construct(private InMemoryEventBus \$eventBus) {}
+    public function __construct(private InMemoryEventBus $eventBus) {}
 
-    public function __invoke(OpenAccount \$command): void
+    public function __invoke(OpenAccount $command): void
     {
-        \$account = BankAccount::open(\(command->accountId,\)command->initialBalance);
-        \(this->eventBus->publish(...\)account->pullEvents());
+        $account = BankAccount::open($command->accountId, $command->initialBalance);
+        $this->eventBus->publish(...$account->pullEvents());
     }
 }
 
 final class AccountProjector
 {
     #[AsEventListener]
-    public function onAccountOpened(AccountOpened \$event): void
+    public function onAccountOpened(AccountOpened $event): void
     {
         // Update read model...
     }
 }
 
-\(commandBus = new InMemoryCommandBus();\)eventBus = new InMemoryEventBus();
+$commandBus = new InMemoryCommandBus();
+$eventBus = new InMemoryEventBus();
 
-\$registrar = new AttributeBusRegistrar(commandBus: \(commandBus, eventBus:\)eventBus);
-\(registrar->register(new OpenAccountHandler(\)eventBus), new AccountProjector());
+$registrar = new AttributeBusRegistrar(commandBus: $commandBus, eventBus: $eventBus);
+$registrar->register(new OpenAccountHandler($eventBus), new AccountProjector());
 
-\$commandBus->dispatch(new OpenAccount('acc-101', 1000));
+$commandBus->dispatch(new OpenAccount('acc-101', 1000));
 ```
 
 ### 4. Pipeline Middleware (`Time\Duration` & Logging)
@@ -156,17 +160,18 @@ use Proton\Middleware\TimingMiddleware;
 use Proton\Query\Query;
 use Time\Duration;
 
-\$logging = new LoggingMiddleware(
-    static fn (string \$message, array \(context) => error_log(\)message),
+$logging = new LoggingMiddleware(
+    static fn (string $message, array $context) => error_log($message),
 );
 
-\$timing = new TimingMiddleware(
-    static function (Command|Query \(message, Duration\)duration): void {
+$timing = new TimingMiddleware(
+    static function (Command|Query $message, Duration $duration): void {
         // Record execution metrics using PHP 8.6 Time\Duration
     },
 );
 
-\$bus = new MiddlewareCommandBus(\(commandBus,\)logging, \(timing);\)bus->dispatch(new OpenAccount('acc-102', 250));
+$bus = new MiddlewareCommandBus($commandBus, $logging, $timing);
+$bus->dispatch(new OpenAccount('acc-102', 250));
 ```
 
 ## Development (Docker)
