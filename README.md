@@ -195,4 +195,4 @@ docker compose run --rm php composer check
 
 ## License
 
-MIT
+[![GitHub License](https://img.shields.io/github/license/proton-labs/proton)](LICENSE)
