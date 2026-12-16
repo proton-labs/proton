@@ -9,19 +9,24 @@ This document describes the architecture of **proton-labs/proton** using the **C
 Shows how a consumer PHP 8.6+ application interacts with **Proton** and its companion Event Sourcing package **Neutron**.
 
 ```mermaid
-C4Context
-    title System Context Diagram — Proton CQRS Core
+flowchart TD
+    dev["<b>Application Developer</b><br/><i>[Person]</i><br/>Builds CQRS / DDD apps in PHP 8.6+"]
+    app["<b>Consumer Application</b><br/><i>[Software System]</i><br/>Domain logic, Handlers, Projectors & Infrastructure"]
+    proton["<b>proton-labs/proton</b><br/><i>[Software System]</i><br/>Zero-dependency CQRS core library"]
+    neutron["<b>proton-labs/neutron</b><br/><i>[External System]</i><br/>Optional Event Sourcing & Event Store extension"]
 
-    Person(dev, "Application Developer", "Builds CQRS / DDD applications in PHP 8.6+")
+    dev -->|Develops| app
+    app -->|Uses CQRS core| proton
+    app -->|Persists events| neutron
+    neutron -->|Extends AggregateRoot| proton
 
-    System(app, "Consumer Application", "Domain logic, Command/Query Handlers, Projectors, and Infrastructure")
-    System(proton, "proton-labs/proton", "Zero-dependency CQRS core library (Commands, Queries, Events, Buses, Middleware)")
-    System_Ext(neutron, "proton-labs/neutron", "Optional Event Sourcing extension (EventStore, Snapshots, EventSourcedRepository)")
+    classDef person fill:#08427b,stroke:#052e56,color:#ffffff
+    classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
+    classDef ext fill:#666666,stroke:#444444,color:#ffffff
 
-    Rel(dev, app, "Develops")
-    Rel(app, proton, "Dispatches commands/queries, publishes events, extends AggregateRoot")
-    Rel(app, neutron, "Persists & reconstitutes event-sourced aggregates (optional)")
-    Rel(neutron, proton, "Extends AggregateRoot & publishes DomainEvents")
+    class dev person
+    class app,proton system
+    class neutron ext
 ```
 
 ---
@@ -31,15 +36,16 @@ C4Context
 Shows the boundary between the runtime library, optional ecosystem extensions, and the Docker/CI quality toolchain.
 
 ```mermaid
-C4Container
-    title Container / Package Ecosystem Diagram
+flowchart TD
+    core["<b>Proton Runtime Library</b><br/><i>[Container: PHP 8.6+]</i><br/>src/ — CQRS contracts, in-memory buses, attributes & middleware"]
+    neutron_pkg["<b>Neutron Event Store</b><br/><i>[Container: PHP 8.6+]</i><br/>Separate package with EventStore, SnapshotStore & Repository"]
+    ci["<b>Quality & Release Pipeline</b><br/><i>[Container: Docker / GitHub Actions]</i><br/>PHPStan (max), Deptrac, PHPUnit 12 & tag releases"]
 
-    Container(core, "Proton Runtime Library", "PHP 8.6+", "src/ — Zero-dependency CQRS contracts, in-memory buses, attributes & middleware")
-    Container(neutron_pkg, "Neutron Event Store", "PHP 8.6+", "Separate package providing EventStore, SnapshotStore & EventSourcedRepository")
-    Container(ci, "Quality & Release Pipeline", "Docker / GitHub Actions", "PHPStan (max), Deptrac, PHPUnit 12, and automated tag releases")
+    neutron_pkg -->|Depends on| core
+    ci -->|Validates| core
 
-    Rel(neutron_pkg, core, "Depends on (composer require proton-labs/proton)")
-    Rel(ci, core, "Validates types, layer boundaries, and unit tests")
+    classDef container fill:#438dd5,stroke:#2e6295,color:#ffffff
+    class core,neutron_pkg,ci container
 ```
 
 ---
@@ -49,29 +55,46 @@ C4Container
 Maps directly to the 7 architectural layers inside `src/` enforced by **`deptrac.yaml`**.
 
 ```mermaid
-C4Component
-    title Component Diagram — Proton Internal Layers (Deptrac Enforced)
+flowchart TD
+    subgraph proton_src ["Proton Core (src/) — Deptrac Enforced Layers"]
+        direction TB
 
-    Container_Boundary(proton_src, "Proton Core (src/)") {
-        Component(command, "Command Layer", "Proton\Command", "Command, CommandHandler, CommandBus contracts")
-        Component(query, "Query Layer", "Proton\Query", "Query, QueryHandler, QueryBus contracts & Pagination (\SortDirection, clamp)")
-        Component(event, "Event Layer", "Proton\Event", "DomainEvent (readonly defaults), EventListener, EventBus contracts")
-        Component(domain, "Domain Layer", "Proton\Domain", "AggregateRoot for recording and pulling domain events")
-        Component(attribute, "Attribute Layer", "Proton\Attribute", "#[AsCommandHandler], #[AsQueryHandler], #[AsEventListener]")
-        Component(bus, "Bus Layer", "Proton\Bus", "InMemoryCommandBus, InMemoryQueryBus, InMemoryEventBus, AttributeBusRegistrar")
-        Component(middleware, "Middleware Layer", "Proton\Middleware", "MiddlewareCommandBus, MiddlewareQueryBus, TimingMiddleware (Time\Duration), LoggingMiddleware")
-    }
+        subgraph top_layers ["Composition & Interception"]
+            direction LR
+            middleware["<b>Middleware Layer</b><br/><i>[Proton\Middleware]</i><br/>MiddlewareCommandBus, MiddlewareQueryBus,<br/>TimingMiddleware, LoggingMiddleware"]
+            bus["<b>Bus Layer</b><br/><i>[Proton\Bus]</i><br/>InMemoryCommandBus, InMemoryQueryBus,<br/>InMemoryEventBus, AttributeBusRegistrar"]
+        end
 
-    Rel(domain, event, "Records")
-    Rel(attribute, command, "Targets")
-    Rel(attribute, query, "Targets")
-    Rel(attribute, event, "Targets")
-    Rel(bus, command, "Dispatches")
-    Rel(bus, query, "Asks")
-    Rel(bus, event, "Publishes")
-    Rel(bus, attribute, "Scans via reflection")
-    Rel(middleware, command, "Intercepts")
-    Rel(middleware, query, "Intercepts")
+        subgraph mid_layers ["Domain & Discovery"]
+            direction LR
+            domain["<b>Domain Layer</b><br/><i>[Proton\Domain]</i><br/>AggregateRoot"]
+            attribute["<b>Attribute Layer</b><br/><i>[Proton\Attribute]</i><br/>#[AsCommandHandler], #[AsQueryHandler],<br/>#[AsEventListener]"]
+        end
+
+        subgraph core_contracts ["Core Contracts (Zero Dependencies)"]
+            direction LR
+            command["<b>Command Layer</b><br/><i>[Proton\Command]</i><br/>Command, CommandHandler, CommandBus"]
+            query["<b>Query Layer</b><br/><i>[Proton\Query]</i><br/>Query, QueryHandler, QueryBus, Pagination"]
+            event["<b>Event Layer</b><br/><i>[Proton\Event]</i><br/>DomainEvent, EventListener, EventBus"]
+        end
+
+        middleware -->|Intercepts| command
+        middleware -->|Intercepts| query
+
+        bus -->|Dispatches| command
+        bus -->|Asks| query
+        bus -->|Publishes| event
+        bus -->|Scans| attribute
+
+        domain -->|Records| event
+
+        attribute -->|Targets| command
+        attribute -->|Targets| query
+        attribute -->|Targets| event
+    end
+
+    classDef component fill:#85bbf0,stroke:#5d82a8,color:#000000
+    class middleware,bus,domain,attribute,command,query,event component
 ```
 
 ---
