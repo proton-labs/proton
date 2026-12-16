@@ -45,4 +45,13 @@ final class PaginationTest extends TestCase
         self::assertSame(100, $tooHigh->limit);
         self::assertSame(100, $tooHigh->offset);
     }
+
+    public function testPreventsIntegerOverflowWhenPageIsPhpIntMax(): void
+    {
+        $pagination = new Pagination(page: PHP_INT_MAX, perPage: 20);
+
+        self::assertSame(20, $pagination->limit);
+        self::assertLessThanOrEqual(PHP_INT_MAX, $pagination->offset);
+        self::assertGreaterThan(0, $pagination->offset);
+    }
 }

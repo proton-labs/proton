@@ -17,8 +17,9 @@ final readonly class Pagination
         public string $sortBy = 'id',
         public SortDirection $direction = SortDirection::Ascending,
     ) {
-        $safePage = max(1, $page);
         $this->limit = clamp($perPage, 1, 100);
+        $maxSafePage = intdiv(PHP_INT_MAX, $this->limit) + 1;
+        $safePage = clamp($page, 1, $maxSafePage);
         $this->offset = ($safePage - 1) * $this->limit;
     }
 }
