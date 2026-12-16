@@ -29,6 +29,7 @@
         "check": [
             "@analyse",
             "@test"
-        ]
+        ],
+        "release": "@php bin/release.php"
     }
 }
