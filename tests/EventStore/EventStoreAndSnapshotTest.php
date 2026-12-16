@@ -24,9 +24,9 @@ final class EventStoreAndSnapshotTest extends TestCase
         $store->append('acc-1', [$e0, $e1], expectedPlayhead: -1);
         $store->append('acc-1', [$e2], expectedPlayhead: 1);
 
-        $this->assertSame([$e0, $e1, $e2], $store->load('acc-1'));
-        $this->assertSame([$e2], $store->load('acc-1', fromPlayhead: 2));
-        $this->assertSame([], $store->load('unknown-id'));
+        self::assertSame([$e0, $e1, $e2], $store->load('acc-1'));
+        self::assertSame([$e2], $store->load('acc-1', fromPlayhead: 2));
+        self::assertSame([], $store->load('unknown-id'));
     }
 
     public function testThrowsConcurrencyExceptionOnPlayheadMismatch(): void
@@ -58,15 +58,15 @@ final class EventStoreAndSnapshotTest extends TestCase
 
         // Odtworzenie ze snapshotu + tylko nowych zdarzeń
         $loadedSnapshot = $snapshotStore->load('ledger-1');
-        $this->assertNotNull($loadedSnapshot);
+        self::assertNotNull($loadedSnapshot);
 
         /** @var TestLedger $restored */
         $restored = $loadedSnapshot->aggregate;
         $deltaEvents = $eventStore->load('ledger-1', fromPlayhead: $loadedSnapshot->playhead + 1);
         $restored->replay($deltaEvents);
 
-        $this->assertSame(175, $restored->balance());
-        $this->assertSame(2, $restored->playhead());
+        self::assertSame(175, $restored->balance());
+        self::assertSame(2, $restored->playhead());
     }
 }
 

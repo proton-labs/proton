@@ -30,9 +30,9 @@ final class InMemoryBusesTest extends TestCase
 
         $duration = $bus->dispatchTimed($command);
 
-        $this->assertTrue($handled);
-        $this->assertFalse($duration->negative);
-        $this->assertGreaterThanOrEqual(0, $duration->nanoseconds);
+        self::assertTrue($handled);
+        self::assertFalse($duration->negative);
+        self::assertGreaterThanOrEqual(0, $duration->nanoseconds);
     }
 
     public function testCommandBusThrowsWhenHandlerMissing(): void
@@ -51,9 +51,13 @@ final class InMemoryBusesTest extends TestCase
             public function __construct(public int $number) {}
         };
 
-        $bus->register($query::class, static fn (Query $q): int => $q->number * 2);
+        $bus->register($query::class, static function (Query $q): int {
+            assert(property_exists($q, 'number') && is_int($q->number));
 
-        $this->assertSame(84, $bus->ask($query));
+            return $q->number * 2;
+        });
+
+        self::assertSame(84, $bus->ask($query));
     }
 
     public function testEventBusNotifiesSubscribers(): void
@@ -69,6 +73,6 @@ final class InMemoryBusesTest extends TestCase
 
         $bus->publish($event);
 
-        $this->assertSame(['agg-1'], $received);
+        self::assertSame(['agg-1'], $received);
     }
 }

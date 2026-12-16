@@ -56,7 +56,7 @@ final class MiddlewareBusesTest extends TestCase
         $bus = new MiddlewareCommandBus($innerBus, $first, $second);
         $bus->dispatch($command);
 
-        $this->assertSame([
+        self::assertSame([
             'first:before',
             'second:before',
             'handler',
@@ -87,13 +87,13 @@ final class MiddlewareBusesTest extends TestCase
         $queryBus = new MiddlewareQueryBus($innerQueryBus, $logging, $timing);
         $result = $queryBus->ask($query);
 
-        $this->assertSame(15, $result);
-        $this->assertCount(2, $logs);
-        $this->assertStringContainsString('Dispatching query', $logs[0]);
-        $this->assertStringContainsString('Handled query', $logs[1]);
-        $this->assertCount(1, $measured);
-        $this->assertSame($query::class, $measured[0][0]);
-        $this->assertFalse($measured[0][1]->negative);
+        self::assertSame(15, $result);
+        self::assertCount(2, $logs);
+        self::assertStringContainsString('Dispatching query', $logs[0]);
+        self::assertStringContainsString('Handled query', $logs[1]);
+        self::assertCount(1, $measured);
+        self::assertSame($query::class, $measured[0][0]);
+        self::assertFalse($measured[0][1]->negative);
     }
 
     public function testLoggingMiddlewareRecordsFailureAndRethrowsException(): void
@@ -113,13 +113,13 @@ final class MiddlewareBusesTest extends TestCase
 
         try {
             $bus->dispatch($command);
-            $this->fail('Expected RuntimeException was not thrown.');
+            self::fail('Expected RuntimeException was not thrown.');
         } catch (RuntimeException $e) {
-            $this->assertSame('Boom', $e->getMessage());
+            self::assertSame('Boom', $e->getMessage());
         }
 
-        $this->assertCount(2, $logs);
-        $this->assertStringContainsString('Failed command', $logs[1]);
-        $this->assertStringContainsString('Boom', $logs[1]);
+        self::assertCount(2, $logs);
+        self::assertStringContainsString('Failed command', $logs[1]);
+        self::assertStringContainsString('Boom', $logs[1]);
     }
 }

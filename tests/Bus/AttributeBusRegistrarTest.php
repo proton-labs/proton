@@ -55,12 +55,12 @@ final class AttributeBusRegistrarTest extends TestCase
         $registrar->register($cmdHandler, $queryHandler, $eventListener);
 
         $commandBus->dispatch(new SampleCommand());
-        $this->assertTrue($cmdHandler->executed);
+        self::assertTrue($cmdHandler->executed);
 
-        $this->assertSame('hello-proton', $queryBus->ask(new SampleQuery('proton')));
+        self::assertSame('hello-proton', $queryBus->ask(new SampleQuery('proton')));
 
         $eventBus->publish(new SampleEvent('order-42'));
-        $this->assertSame(['order-42'], $eventListener->received);
+        self::assertSame(['order-42'], $eventListener->received);
     }
 
     public function testRegistersMultiMethodProjectorWithMethodAttributes(): void
@@ -92,7 +92,7 @@ final class AttributeBusRegistrarTest extends TestCase
             new SecondSampleEvent('2'),
         );
 
-        $this->assertSame(['sample:1', 'second:2'], $projector->log);
+        self::assertSame(['sample:1', 'second:2'], $projector->log);
     }
 
     public function testThrowsWhenParameterTypeCannotBeInferred(): void

@@ -37,12 +37,12 @@ final class EventSourcedRepositoryTest extends TestCase
 
         $repository->save($wallet);
 
-        $this->assertCount(2, $published);
+        self::assertCount(2, $published);
 
         $loaded = $repository->load('wallet-1');
-        $this->assertSame('wallet-1', $loaded->aggregateId());
-        $this->assertSame(150, $loaded->balance());
-        $this->assertSame(1, $loaded->playhead());
+        self::assertSame('wallet-1', $loaded->aggregateId());
+        self::assertSame(150, $loaded->balance());
+        self::assertSame(1, $loaded->playhead());
     }
 
     public function testAutomaticallyTakesSnapshotEveryNPassedEventsAndRestoresFromIt(): void
@@ -62,23 +62,24 @@ final class EventSourcedRepositoryTest extends TestCase
         $wallet = TestWallet::open('wallet-snap', 10);
         $wallet->deposit(10);
         $repository->save($wallet);
-        $this->assertNull($snapshotStore->load('wallet-snap'));
+        self::assertNull($snapshotStore->load('wallet-snap'));
 
         // 3. zdarzenie (playhead 2, łącznie 3 zdarzenia) -> zapisuje snapshot
         $wallet->deposit(10);
         $repository->save($wallet);
 
+        /** @var \Proton\Snapshot\Snapshot|null $snapshot */
         $snapshot = $snapshotStore->load('wallet-snap');
-        $this->assertNotNull($snapshot);
-        $this->assertSame(2, $snapshot->playhead);
+        self::assertNotNull($snapshot);
+        self::assertSame(2, $snapshot->playhead);
 
         // 4. zdarzenie (playhead 3) -> odczyt ze snapshotu + tylko 1 zdarzenie delta
         $wallet->deposit(5);
         $repository->save($wallet);
 
         $restored = $repository->load('wallet-snap');
-        $this->assertSame(35, $restored->balance());
-        $this->assertSame(3, $restored->playhead());
+        self::assertSame(35, $restored->balance());
+        self::assertSame(3, $restored->playhead());
     }
 
     public function testThrowsWhenAggregateNotFound(): void

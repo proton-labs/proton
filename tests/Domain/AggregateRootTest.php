@@ -34,7 +34,7 @@ final class AggregateRootTest extends TestCase
 
         $pulled = $aggregate->pullEvents();
 
-        $this->assertSame([$event1, $event2], $pulled);
-        $this->assertSame([], $aggregate->pullEvents(), 'Queue should be empty after pulling events');
+        self::assertSame([$event1, $event2], $pulled);
+        self::assertSame([], $aggregate->pullEvents(), 'Queue should be empty after pulling events');
     }
 }

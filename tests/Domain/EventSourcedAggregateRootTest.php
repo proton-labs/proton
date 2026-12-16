@@ -15,14 +15,14 @@ final class EventSourcedAggregateRootTest extends TestCase
         $aggregate = TestCounterAggregate::create('counter-1', 10);
         $aggregate->increment(5);
 
-        $this->assertSame('counter-1', $aggregate->aggregateId());
-        $this->assertSame(15, $aggregate->value());
-        $this->assertSame(1, $aggregate->playhead());
+        self::assertSame('counter-1', $aggregate->aggregateId());
+        self::assertSame(15, $aggregate->value());
+        self::assertSame(1, $aggregate->playhead());
 
         $events = $aggregate->pullEvents();
-        $this->assertCount(2, $events);
-        $this->assertInstanceOf(CounterCreated::class, $events[0]);
-        $this->assertInstanceOf(CounterIncremented::class, $events[1]);
+        self::assertCount(2, $events);
+        self::assertInstanceOf(CounterCreated::class, $events[0]);
+        self::assertInstanceOf(CounterIncremented::class, $events[1]);
     }
 
     public function testReconstituteFromHistoryRebuildsStateWithoutRecordingNewEvents(): void
@@ -35,10 +35,10 @@ final class EventSourcedAggregateRootTest extends TestCase
 
         $aggregate = TestCounterAggregate::reconstituteFromHistory($history);
 
-        $this->assertSame('counter-99', $aggregate->aggregateId());
-        $this->assertSame(130, $aggregate->value());
-        $this->assertSame(2, $aggregate->playhead());
-        $this->assertSame([], $aggregate->pullEvents());
+        self::assertSame('counter-99', $aggregate->aggregateId());
+        self::assertSame(130, $aggregate->value());
+        self::assertSame(2, $aggregate->playhead());
+        self::assertSame([], $aggregate->pullEvents());
     }
 }
 
